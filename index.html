@@ -103,10 +103,80 @@
   font-size: 30px;
   margin-top: 6px;
 }
+/* CHAINE ZONALE NRBC */
+
+.chaine-zonale {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.fonction-zonale {
+  background: #E8EEF8;
+  border: 1px solid #A8BBD8;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  color: #17365D;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.fonction-zonale > div {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* DOMAINE NRBC */
+
+.stats-nrbc {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.stats-nrbc .stat {
+  background: #EDF3FF;
+  border: 1px solid #B9CEFA;
+  color: #245BC0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 12px 4px;
+  overflow-wrap: anywhere;
+}
+
+/* DOMAINE EXPLOS */
+
+.stats-explos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stats-explos .stat {
+  background: #FFF4E5;
+  border: 1px solid #F3D5A5;
+  color: #9B5A10;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* COULEURS DES LISTES NOMINATIVES */
+
+#listes-personnels details:nth-child(-n+4) {
+  background: #EDF3FF;
+  border-color: #B9CEFA;
+  color: #245BC0;
+}
+
+#listes-personnels details:nth-child(n+5) {
+  background: #FFF4E5;
+  border-color: #F3D5A5;
+  color: #9B5A10;
+}  
 </style>
 </head><body>
 <h1>🗺️ Cartographie NRBC – Nouvelle-Aquitaine</h1>
-<p class="subtitle">Répartition des qualifications par département • CONSEILLER / FR NRBC / DÉSHABILLEUR / EOR / TRAINER</p>
+<p class="subtitle">Chaîne zonale NRBC • Qualifications et fonctions départementales • Ressources matérielles</p>
 <div class="layout">
 <section class="panel">
 <svg id="map" class="map" viewBox="-2.2 42.8 4.7 4.8" aria-label="Carte des départements de Nouvelle-Aquitaine"></svg>
@@ -117,12 +187,34 @@
 <h2 id="dept-title">Nouvelle-Aquitaine</h2>
 <p class="hint" id="dept-hint">Total des qualifications recensées</p>
 
-<div class="stats">
-<div class="stat">CONSEILLER<b id="conseiller">0</b></div>
-<div class="stat">FR NRBC<b id="fr">0</b></div>
-<div class="stat"><span style="font-size:11px">DÉSHABILLEUR</span><b id="deshabilleur">0</b></div>
-<div class="stat">EOR<b id="eor">0</b></div>
-<div class="stat">TRAINER<b id="trainer">0</b></div>
+<h3>🌐 CHAÎNE ZONALE NRBC</h3>
+
+<div class="chaine-zonale">
+  <div class="fonction-zonale">
+    CONSEILLER ZONAL NRBC
+    <div id="conseiller-zonal"></div>
+  </div>
+
+  <div class="fonction-zonale">
+    RÉFÉRENTS ZONAUX NRBC
+    <div id="referent-zonal"></div>
+  </div>
+</div>
+
+<h3>☣️ DOMAINE NRBC</h3>
+
+<div class="stats stats-nrbc">
+  <div class="stat">CONSEILLER<b id="conseiller">0</b></div>
+  <div class="stat">RÉFÉRENT NRBC<b id="referent">0</b></div>
+  <div class="stat">FR NRBC<b id="fr">0</b></div>
+  <div class="stat">DÉSHABILLEUR<b id="deshabilleur">0</b></div>
+</div>
+
+<h3>💥 DOMAINE EXPLOS</h3>
+
+<div class="stats stats-explos">
+  <div class="stat">EOR<b id="eor">0</b></div>
+  <div class="stat">TRAINER<b id="trainer">0</b></div>
 </div>
 
 <p class="hint">Les effectifs correspondent aux qualifications enregistrées, et non nécessairement à des personnes distinctes.</p>
@@ -152,11 +244,12 @@ SAS INTERSERVICE
 <h3>PERSONNELS QUALIFIÉS</h3>
 
 <div id="listes-personnels">
-<details><summary>CONSEILLER</summary><div id="liste-conseiller"></div></details>
-<details><summary>FR NRBC</summary><div id="liste-fr"></div></details>
-<details><summary>DÉSHABILLEUR</summary><div id="liste-deshabilleur"></div></details>
-<details><summary>EOR</summary><div id="liste-eor"></div></details>
-<details><summary>TRAINER</summary><div id="liste-trainer"></div></details>
+  <details><summary>CONSEILLER</summary><div id="liste-conseiller"></div></details>
+  <details><summary>RÉFÉRENT NRBC</summary><div id="liste-referent"></div></details>
+  <details><summary>FR NRBC</summary><div id="liste-fr"></div></details>
+  <details><summary>DÉSHABILLEUR</summary><div id="liste-deshabilleur"></div></details>
+  <details><summary>EOR</summary><div id="liste-eor"></div></details>
+  <details><summary>TRAINER</summary><div id="liste-trainer"></div></details>
 </div>
 
 <button id="reset">Voir le total régional</button>
@@ -171,25 +264,92 @@ const totals={};
 const personnels={};
 const dotations={};
 
+const zonal={
+  CONSEILLERZONALNRBC:[],
+  REFERENTZONALNRBC:[]
+};
+
 for(const c of codes){
-  totals[c]={FRNRBC:0,EOR:0,TRAINER:0,CONSEILLER:0,DESHABILLEUR:0};
-  personnels[c]={CONSEILLER:[],FRNRBC:[],DESHABILLEUR:[],EOR:[],TRAINER:[]};
-  dotations[c]={TENUES_GD:0,TENUES_GM:0,SAS_INTERSERVICE:0};
-}let chosen=null;
+  totals[c]={
+    CONSEILLER:0,
+    REFERENTNRBC:0,
+    FRNRBC:0,
+    DESHABILLEUR:0,
+    EOR:0,
+    TRAINER:0
+  };
+
+  personnels[c]={
+    CONSEILLER:[],
+    REFERENTNRBC:[],
+    FRNRBC:[],
+    DESHABILLEUR:[],
+    EOR:[],
+    TRAINER:[]
+  };
+
+  dotations[c]={
+    TENUES_GD:0,
+    TENUES_GM:0,
+    SAS_INTERSERVICE:0
+  };
+}
+
+let chosen=null;
 function normalizeQual(q){return String(q??'').trim().toUpperCase().replace(/\s+/g,'');}
 function normalizeDept(v){const n=String(v??'').trim().match(/\d{2}/);return n?n[0]:'';}
 function display(){
   const v=chosen?totals[chosen]:Object.values(totals).reduce((acc,t)=>{
     for(const k of Object.keys(acc))acc[k]+=t[k];
     return acc;
-  },{FRNRBC:0,EOR:0,TRAINER:0,CONSEILLER:0,DESHABILLEUR:0});
+  },{
+    CONSEILLER:0,
+    REFERENTNRBC:0,
+    FRNRBC:0,
+    DESHABILLEUR:0,
+    EOR:0,
+    TRAINER:0
+  });
 
   document.getElementById('dept-title').textContent=chosen?`${names[chosen]} (${chosen})`:'Nouvelle-Aquitaine';
-  document.getElementById('dept-hint').textContent=chosen?'Qualifications du département':'Total des qualifications recensées';
+  document.getElementById('dept-hint').textContent=chosen?'Qualifications et fonctions du département':'Total régional des qualifications et fonctions';
 
-  for(const [id,key] of [['fr','FRNRBC'],['eor','EOR'],['trainer','TRAINER'],['conseiller','CONSEILLER'],['deshabilleur','DESHABILLEUR']]){
+  const categories=[
+    ['conseiller','CONSEILLER'],
+    ['referent','REFERENTNRBC'],
+    ['fr','FRNRBC'],
+    ['deshabilleur','DESHABILLEUR'],
+    ['eor','EOR'],
+    ['trainer','TRAINER']
+  ];
+
+  for(const [id,key] of categories){
     document.getElementById(id).textContent=v[key];
   }
+
+  /* CHAINE ZONALE NRBC */
+
+  for(const [id,key] of [
+    ['conseiller-zonal','CONSEILLERZONALNRBC'],
+    ['referent-zonal','REFERENTZONALNRBC']
+  ]){
+    const zone=document.getElementById(id);
+    const uniques=[...new Set(zonal[key])].sort((a,b)=>a.localeCompare(b,'fr'));
+
+    zone.replaceChildren();
+
+    if(uniques.length===0){
+      zone.textContent='Non renseigné';
+    }else{
+      for(const nom of uniques){
+        const ligne=document.createElement('div');
+        ligne.textContent=nom;
+        zone.appendChild(ligne);
+      }
+    }
+  }
+
+  /* RESSOURCES MATERIELLES */
 
   const m=chosen?dotations[chosen]:Object.values(dotations).reduce((acc,t)=>{
     for(const k of Object.keys(acc))acc[k]+=t[k];
@@ -200,7 +360,9 @@ function display(){
   document.getElementById('tenues-gm').textContent=m.TENUES_GM;
   document.getElementById('sas-interservice').textContent=m.SAS_INTERSERVICE;
 
-  for(const [id,key] of [['conseiller','CONSEILLER'],['fr','FRNRBC'],['deshabilleur','DESHABILLEUR'],['eor','EOR'],['trainer','TRAINER']]){
+  /* LISTES NOMINATIVES */
+
+  for(const [id,key] of categories){
     const liste=chosen
       ?personnels[chosen][key]
       :codes.flatMap(c=>personnels[c][key]);
@@ -227,19 +389,62 @@ function display(){
 
 document.getElementById('reset').onclick=()=>{chosen=null;display()};
 function applyRecords(records){
-  const qualifications=['FRNRBC','EOR','TRAINER','CONSEILLER','DESHABILLEUR'];
+
+  const qualifications=[
+    'CONSEILLER',
+    'REFERENTNRBC',
+    'FRNRBC',
+    'DESHABILLEUR',
+    'EOR',
+    'TRAINER'
+  ];
+
+  zonal.CONSEILLERZONALNRBC=[];
+  zonal.REFERENTZONALNRBC=[];
 
   for(const c of codes){
-    totals[c]={FRNRBC:0,EOR:0,TRAINER:0,CONSEILLER:0,DESHABILLEUR:0};
-    personnels[c]={CONSEILLER:[],FRNRBC:[],DESHABILLEUR:[],EOR:[],TRAINER:[]};
-    dotations[c]={TENUES_GD:0,TENUES_GM:0,SAS_INTERSERVICE:0};
+
+    totals[c]={
+      CONSEILLER:0,
+      REFERENTNRBC:0,
+      FRNRBC:0,
+      DESHABILLEUR:0,
+      EOR:0,
+      TRAINER:0
+    };
+
+    personnels[c]={
+      CONSEILLER:[],
+      REFERENTNRBC:[],
+      FRNRBC:[],
+      DESHABILLEUR:[],
+      EOR:[],
+      TRAINER:[]
+    };
+
+    dotations[c]={
+      TENUES_GD:0,
+      TENUES_GM:0,
+      SAS_INTERSERVICE:0
+    };
   }
 
   for(const r of records){
+
     const f=r.fields||r;
     const dept=normalizeDept(f.DEPARTEMENT);
-    const qual=normalizeQual(f.QUALIFICATIONS).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const qual=normalizeQual(f.QUALIFICATIONS)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g,'');
+
     const n=Number(f.count??f.COUNT??0);
+
+    const noms=String(f.NOMS_MILITAIRES??'')
+      .split('\n')
+      .map(nom=>nom.trim())
+      .filter(Boolean);
+
+    /* RESSOURCES MATERIELLES */
 
     if(dotations[dept]){
       dotations[dept]={
@@ -249,21 +454,34 @@ function applyRecords(records){
       };
     }
 
-    if(totals[dept]&&qualifications.includes(qual)){
-      if(Number.isFinite(n))totals[dept][qual]+=n;
+    /* CHAINE ZONALE NRBC */
 
-      const noms=String(f.NOMS_MILITAIRES??'')
-        .split('\n')
-        .map(nom=>nom.trim())
-        .filter(Boolean);
+    if(qual==='CONSEILLERZONALNRBC'){
+      zonal.CONSEILLERZONALNRBC.push(...noms);
+    }
+
+    if(qual==='REFERENTZONALNRBC'){
+      zonal.REFERENTZONALNRBC.push(...noms);
+    }
+
+    /* QUALIFICATIONS ET FONCTIONS DEPARTEMENTALES */
+
+    if(totals[dept]&&qualifications.includes(qual)){
+      if(Number.isFinite(n)){
+        totals[dept][qual]+=n;
+      }
 
       personnels[dept][qual].push(...noms);
     }
   }
 
   display();
-  document.getElementById('status').textContent=`Données Grist reçues : ${records.length} lignes.`;
-}// API officielle du widget Grist, chargée uniquement lorsqu'il est intégré dans Grist.
+
+  document.getElementById('status').textContent=
+    `Données Grist reçues : ${records.length} lignes.`;
+}
+
+/* API OFFICIELLE DU WIDGET GRIST */
 const script=document.createElement('script');
 script.src='https://docs.getgrist.com/grist-plugin-api.js';
 script.onload=()=>{
