@@ -172,7 +172,63 @@
   background: #FFF4E5;
   border-color: #F3D5A5;
   color: #9B5A10;
-}  
+} 
+/* AGRANDISSEMENT DE LA CARTE */
+
+.map {
+  width: 100%;
+  height: 900px;
+}
+
+@media(max-width:800px) {
+  .map {
+    height: 500px;
+  }
+}
+/* BOUTON TOTAL REGIONAL */
+
+#reset {
+  display: block;
+  width: 80%;
+  max-width: 350px;
+  margin: 20px auto;
+  padding: 14px 20px;
+  background: #245BC0;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+#reset:hover {
+  background: #17365D;
+}
+/* AMELIORATION DE LA LISIBILITE */
+
+.stats-nrbc .stat,
+.stats-explos .stat {
+  font-size: 13px;
+  padding: 16px 5px;
+}
+
+.stats-nrbc .stat b,
+.stats-explos .stat b {
+  font-size: 34px;
+  margin-top: 8px;
+}
+
+.fonction-zonale {
+  font-size: 13px;
+  padding: 16px 8px;
+}
+
+.fonction-zonale > div {
+  font-size: 17px;
+  line-height: 1.8;
+}
 </style>
 </head><body>
 <h1>🗺️ Cartographie NRBC – Nouvelle-Aquitaine</h1>
@@ -181,6 +237,7 @@
 <section class="panel">
 <svg id="map" class="map" viewBox="-2.2 42.8 4.7 4.8" aria-label="Carte des départements de Nouvelle-Aquitaine"></svg>
 <div class="legend">Cliquez sur un département pour afficher les effectifs et les dotations.</div>
+<button id="reset">Voir le total régional</button>
 </section>
 
 <section class="panel">
@@ -252,7 +309,6 @@ SAS INTERSERVICE
   <details><summary>TRAINER</summary><div id="liste-trainer"></div></details>
 </div>
 
-<button id="reset">Voir le total régional</button>
 <p class="status" id="status">En attente de connexion aux données Grist.</p>
 </section>
 </div>
