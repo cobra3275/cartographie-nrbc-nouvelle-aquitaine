@@ -229,10 +229,23 @@
   font-size: 17px;
   line-height: 1.8;
 }
+/* CHAINE NATIONALE NRBC */
+.chaine-nationale { margin-bottom: 20px; }
+.fonction-nationale {
+  background: #F3E8FF;
+  border: 1px solid #BDA0DF;
+  border-radius: 10px;
+  padding: 16px 8px;
+  text-align: center;
+  color: #581C87;
+  font-size: 13px;
+  font-weight: bold;
+}
+.fonction-nationale > div { margin-top: 10px; font-size: 17px; line-height: 1.8; }
 </style>
 </head><body>
 <h1>🗺️ Cartographie NRBC – Nouvelle-Aquitaine</h1>
-<p class="subtitle">Chaîne zonale NRBC • Qualifications et fonctions départementales • Ressources matérielles</p>
+<p class="subtitle">Chaînes nationale et zonale NRBC • Qualifications et fonctions départementales • Ressources matérielles</p>
 <div class="layout">
 <section class="panel">
 <svg id="map" class="map" viewBox="-2.2 42.8 4.7 4.8" aria-label="Carte des départements de Nouvelle-Aquitaine"></svg>
@@ -243,6 +256,14 @@
 <section class="panel">
 <h2 id="dept-title">Nouvelle-Aquitaine</h2>
 <p class="hint" id="dept-hint">Total des qualifications recensées</p>
+
+<h3>🌐 CHAÎNE NATIONALE NRBC</h3>
+<div class="chaine-nationale">
+  <div class="fonction-nationale">
+    RÉFÉRENTS NATIONAUX NRBC
+    <div id="referent-national"></div>
+  </div>
+</div>
 
 <h3>🌐 CHAÎNE ZONALE NRBC</h3>
 
@@ -320,6 +341,7 @@ const totals={};
 const personnels={};
 const dotations={};
 
+const national={REFERENTNATIONALNRBC:[]};
 const zonal={
   CONSEILLERZONALNRBC:[],
   REFERENTZONALNRBC:[]
@@ -381,6 +403,20 @@ function display(){
 
   for(const [id,key] of categories){
     document.getElementById(id).textContent=v[key];
+  }
+
+  /* CHAINE NATIONALE NRBC */
+  const zoneNationale=document.getElementById('referent-national');
+  const nomsNationaux=[...new Set(national.REFERENTNATIONALNRBC)].sort((a,b)=>a.localeCompare(b,'fr'));
+  zoneNationale.replaceChildren();
+  if(!nomsNationaux.length){
+    zoneNationale.textContent='Non renseigné';
+  }else{
+    for(const nom of nomsNationaux){
+      const ligne=document.createElement('div');
+      ligne.textContent=nom;
+      zoneNationale.appendChild(ligne);
+    }
   }
 
   /* CHAINE ZONALE NRBC */
@@ -455,6 +491,7 @@ function applyRecords(records){
     'TRAINER'
   ];
 
+  national.REFERENTNATIONALNRBC=[];
   zonal.CONSEILLERZONALNRBC=[];
   zonal.REFERENTZONALNRBC=[];
 
@@ -499,6 +536,12 @@ function applyRecords(records){
       .split('\n')
       .map(nom=>nom.trim())
       .filter(Boolean);
+
+    /* CHAINE NATIONALE NRBC : hors statistiques regionales */
+    if(qual==='REFERENTNATIONALNRBC'){
+      national.REFERENTNATIONALNRBC.push(...noms);
+      continue;
+    }
 
     /* RESSOURCES MATERIELLES */
 
