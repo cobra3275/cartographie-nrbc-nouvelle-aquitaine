@@ -132,10 +132,11 @@
 /* DOMAINE NRBC */
 
 .stats-nrbc {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .stats-nrbc .stat {
+  grid-column: span 2;
   background: #EDF3FF;
   border: 1px solid #B9CEFA;
   color: #245BC0;
@@ -145,6 +146,8 @@
   padding: 12px 4px;
   overflow-wrap: anywhere;
 }
+
+.stats-nrbc .stat:nth-child(n+4) { grid-column: span 3; }
 
 /* DOMAINE EXPLOS */
 
@@ -162,13 +165,13 @@
 
 /* COULEURS DES LISTES NOMINATIVES */
 
-#listes-personnels details:nth-child(-n+4) {
+#listes-personnels details:nth-child(-n+5) {
   background: #EDF3FF;
   border-color: #B9CEFA;
   color: #245BC0;
 }
 
-#listes-personnels details:nth-child(n+5) {
+#listes-personnels details:nth-child(n+6) {
   background: #FFF4E5;
   border-color: #F3D5A5;
   color: #9B5A10;
@@ -284,6 +287,7 @@
 <div class="stats stats-nrbc">
   <div class="stat">CONSEILLER<b id="conseiller">0</b></div>
   <div class="stat">RÉFÉRENT NRBC<b id="referent">0</b></div>
+  <div class="stat">MONITEUR NRBC<b id="moniteur">0</b></div>
   <div class="stat">FR NRBC<b id="fr">0</b></div>
   <div class="stat">DÉSHABILLEUR<b id="deshabilleur">0</b></div>
 </div>
@@ -324,6 +328,7 @@ SAS INTERSERVICE
 <div id="listes-personnels">
   <details><summary>CONSEILLER</summary><div id="liste-conseiller"></div></details>
   <details><summary>RÉFÉRENT NRBC</summary><div id="liste-referent"></div></details>
+  <details><summary>MONITEUR NRBC</summary><div id="liste-moniteur"></div></details>
   <details><summary>FR NRBC</summary><div id="liste-fr"></div></details>
   <details><summary>DÉSHABILLEUR</summary><div id="liste-deshabilleur"></div></details>
   <details><summary>EOR</summary><div id="liste-eor"></div></details>
@@ -351,6 +356,7 @@ for(const c of codes){
   totals[c]={
     CONSEILLER:0,
     REFERENTNRBC:0,
+    MONITEURNRBC:0,
     FRNRBC:0,
     DESHABILLEUR:0,
     EOR:0,
@@ -360,6 +366,7 @@ for(const c of codes){
   personnels[c]={
     CONSEILLER:[],
     REFERENTNRBC:[],
+    MONITEURNRBC:[],
     FRNRBC:[],
     DESHABILLEUR:[],
     EOR:[],
@@ -383,6 +390,7 @@ function display(){
   },{
     CONSEILLER:0,
     REFERENTNRBC:0,
+    MONITEURNRBC:0,
     FRNRBC:0,
     DESHABILLEUR:0,
     EOR:0,
@@ -395,6 +403,7 @@ function display(){
   const categories=[
     ['conseiller','CONSEILLER'],
     ['referent','REFERENTNRBC'],
+    ['moniteur','MONITEURNRBC'],
     ['fr','FRNRBC'],
     ['deshabilleur','DESHABILLEUR'],
     ['eor','EOR'],
@@ -485,6 +494,7 @@ function applyRecords(records){
   const qualifications=[
     'CONSEILLER',
     'REFERENTNRBC',
+    'MONITEURNRBC',
     'FRNRBC',
     'DESHABILLEUR',
     'EOR',
@@ -500,6 +510,7 @@ function applyRecords(records){
     totals[c]={
       CONSEILLER:0,
       REFERENTNRBC:0,
+      MONITEURNRBC:0,
       FRNRBC:0,
       DESHABILLEUR:0,
       EOR:0,
@@ -509,6 +520,7 @@ function applyRecords(records){
     personnels[c]={
       CONSEILLER:[],
       REFERENTNRBC:[],
+      MONITEURNRBC:[],
       FRNRBC:[],
       DESHABILLEUR:[],
       EOR:[],
